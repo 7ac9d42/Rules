@@ -7,7 +7,7 @@ echo "=== Building cn ==="
 work_dir=$(mktemp -d)
 cleanup() {
   rm -f -- "$work_dir/cn-base.list" "$work_dir/ChinaMax_Domain.txt" \
-    "$work_dir/direct-need-to-remove.txt" "$work_dir/cn.yaml" "$work_dir/cn.mrs"
+    "$work_dir/cn-remove.txt" "$work_dir/cn.yaml" "$work_dir/cn.mrs"
   rmdir -- "$work_dir"
 }
 trap cleanup EXIT
@@ -22,8 +22,8 @@ fetch "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosi
   "$work_dir/cn-base.list"
 fetch "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ChinaMax/ChinaMax_Domain.txt" \
   "$work_dir/ChinaMax_Domain.txt"
-fetch "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/master/resouces/direct-need-to-remove.txt" \
-  "$work_dir/direct-need-to-remove.txt"
+fetch "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/master/patches/cn-remove.txt" \
+  "$work_dir/cn-remove.txt"
 
 ruby - "$work_dir" <<'RUBY'
 directory = ARGV.fetch(0)
@@ -33,7 +33,7 @@ read_entries = lambda do |filename|
 end
 base = read_entries.call('cn-base.list')
 china = read_entries.call('ChinaMax_Domain.txt')
-removed = read_entries.call('direct-need-to-remove.txt').to_h { |line| [line, true] }
+removed = read_entries.call('cn-remove.txt').to_h { |line| [line.downcase, true] }
 abort 'CN source is empty or has shrunk below the reviewed minimum' if base.length < 50_000 || china.length < 50_000
 
 # 保留基准匹配语义；只去掉上游 full:host 转换缺陷产生的伪后缀。
@@ -48,8 +48,8 @@ abort 'ChinaMax contains an invalid exact domain' unless exact.all? { |line| /\A
 
 before = entries.length
 exact.each do |domain|
-  # 沿用上游过滤；删除清单按原始 full:host 精确相减，不扩大为后缀排除。
-  next if /google|manhua|ooklaserver|acg.rip/.match?(domain) || removed["full:#{domain}"]
+  # 沿用上游过滤；清单中的裸域名只按完整域名排除，不扩大到子域名。
+  next if /google|manhua|ooklaserver|acg.rip/.match?(domain) || removed[domain.downcase]
   next if entries[domain]
 
   labels = domain.split('.')
