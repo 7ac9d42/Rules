@@ -180,7 +180,14 @@ def static(source, name):
         for n in ('Netflix', 'Disney+', 'HBO', 'Prime Video', 'Spotify', 'Reddit'):
             assert groups[n]['proxies'][0] == '机场名称2优先', n
     assert 'pure_download_domain' not in source['rule-providers']
-    assert source['rule-providers']['ai_extra_domain']['url'].endswith('/rules/Domain/ai.mrs')
+    assert F.provider_path(source['rule-providers']['ai_extra_domain']) == 'mihomo/domain/ai-extra.mrs'
+    rules = source['sub-rules']['分流-业务规则']
+    qwen = rules.index('DOMAIN-SUFFIX,qwen.ai,AI')
+    assert qwen < rules.index('RULE-SET,alibaba_domain,DIRECT')
+    assert qwen < rules.index('RULE-SET,ai_cn_domain,DIRECT')
+    broad_cn = next(i for i, rule in enumerate(rules) if rule.startswith('AND,((RULE-SET,cn_domain)'))
+    for exception in ('RULE-SET,ai_extra_domain,AI', 'RULE-SET,ai!cn_domain,AI', 'RULE-SET,cf_sensitive_domain,AI'):
+        assert rules.index(exception) < broad_cn, exception
     assert not set(BUSINESS_RENAMES.values()) & groups.keys()
     for group in BUSINESS_RENAMES:
         region = {'哔哩东南亚站点': '新加坡-', '台湾限定站点': '台湾-'}.get(group, '')
@@ -636,6 +643,7 @@ BUSINESSES = {
     'codeload.github.com': '下载', 'release-assets.githubusercontent.com': '下载', 'aur.archlinux.org': '下载',
     'unmatched.fixture.example.com': '默认代理', 'discord.com': '海外通讯',
     'gateway.ai.cloudflare.com': 'AI', 'generativelanguage.googleapis.com': 'AI',
+    'qwen.ai': 'AI', 'chat.qwen.ai': 'AI',
     'copilot-proxy.githubusercontent.com': 'AI', 'copilot.microsoft.com': 'AI',
     'api.statsig.com': '隐私拦截', 'statsigapi.net': '隐私拦截',
     'unpkg.com': '下载', 'registry-1.docker.io': '下载', 'huggingface.co': '下载',
@@ -655,6 +663,7 @@ DEFAULTS = {
     'codeload.github.com': '机场名称3优先-GitHub',
     'unmatched.fixture.example.com': '机场名称3优先-Google',
     'mtalk.google.com': '机场名称3优先-Google',
+    'qwen.ai': '专用-机场名称1-日本-Google', 'chat.qwen.ai': '专用-机场名称1-日本-Google',
     'bilibili.tv': '新加坡-机场名称3优先-Google', 'gamer.com.tw': '台湾-机场名称3优先-Google',
     **dict.fromkeys(('microsoft.com', 'whatsapp.com', 'tiktok.com', 'www.pixiv.net',
                      'amazon.com', 'mytv.com.hk'), '机场名称3优先-Google'),
@@ -1085,6 +1094,7 @@ def dns_policy(source, mihomo):
             ('stun.external.fixture.test', [foreign.answer]),
             ('stun.cn.fixture.test', [domestic.answer]),
             ('stun.wechat.fixture.test', [domestic.answer]),
+            ('chat.qwen.ai', 'fake'),
             ('connectivitycheck.gstatic.com', [foreign.answer]),
             ('legacy.external.fixture.test', [foreign.answer]),
             ('router.lan', 'nxdomain'), ('public.plex.direct', [domestic.answer]),
@@ -1103,7 +1113,7 @@ def dns_policy(source, mihomo):
         # TXT 不经过 Fake-IP 合成，验证相同交集的真实解析策略。
         for host in ['services.googleapis.cn', 'fonts.gstatic.cn', 'redirector.xn--ngstr-lra8j.com',
                      'www.bilibili.tv', 'tvbc.com.cn',
-                     'proxy.cn.fixture.test', 'hk.tv.global.mi.com']:
+                     'proxy.cn.fixture.test', 'hk.tv.global.mi.com', 'chat.qwen.ai']:
             assert F.query(port, host, 16) == (0, [])
             assert (host, 16) in foreign.queries and (host, 16) not in domestic.queries, host
         print('PASS: DNS 国内外解析、Fake-IP 及 Tunnel 例外', flush=True)
@@ -1301,7 +1311,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--suite', choices=('static', 'smoke', 'full'), default='full')
     parser.add_argument('--mihomo', default=os.environ.get('MIHOMO_BIN', 'mihomo'))
-    parser.add_argument('--rules-dir', type=Path, help='共享规则快照；目录不存在时创建，存在时严格校验')
     args = parser.parse_args()
     def interrupted(signum, frame):
         raise SystemExit(128 + signum)
@@ -1318,24 +1327,22 @@ def main():
     common_settings(sources[PRIMARY_CONFIG], sources[FOUR_CONFIG])
     if args.suite == 'static':
         return
-    with tempfile.TemporaryDirectory(prefix='mihomo-rules-') as directory:
-        rules_dir = args.rules_dir or Path(directory) / 'snapshot'
-        F.snapshot([sources[name] for name in ACTIVE_CONFIGS], rules_dir)
-        business(sources[PRIMARY_CONFIG], PRIMARY_CONFIG, args.mihomo, rules_dir)
-        routing(sources[PRIMARY_CONFIG], args.mihomo, rules_dir)
-        business(sources[FOUR_CONFIG], FOUR_CONFIG, args.mihomo, rules_dir)
-        routing(sources[FOUR_CONFIG], args.mihomo, rules_dir, four=True)
-        # 缓存按组名恢复的机制与机场数无关，保留一模型的重载/重启见证。
-        selection_migration(sources[PRIMARY_CONFIG], args.mihomo)
-        private_pool_urltest(sources[PRIMARY_CONFIG], args.mihomo)
-        if args.suite == 'full':
-            for name in ACTIVE_CONFIGS:
-                node_filters(sources[name], args.mihomo)
-            health(sources[PRIMARY_CONFIG], args.mihomo)
-            four_airport_health(sources[FOUR_CONFIG], args.mihomo)
-            dns_policy(sources[PRIMARY_CONFIG], args.mihomo)
-            for name in ACTIVE_CONFIGS:
-                dns_outlet(sources[name], args.mihomo)
+    rules_dir = F.rules_data_dir()
+    business(sources[PRIMARY_CONFIG], PRIMARY_CONFIG, args.mihomo, rules_dir)
+    routing(sources[PRIMARY_CONFIG], args.mihomo, rules_dir)
+    business(sources[FOUR_CONFIG], FOUR_CONFIG, args.mihomo, rules_dir)
+    routing(sources[FOUR_CONFIG], args.mihomo, rules_dir, four=True)
+    # 缓存按组名恢复的机制与机场数无关，保留一模型的重载/重启见证。
+    selection_migration(sources[PRIMARY_CONFIG], args.mihomo)
+    private_pool_urltest(sources[PRIMARY_CONFIG], args.mihomo)
+    if args.suite == 'full':
+        for name in ACTIVE_CONFIGS:
+            node_filters(sources[name], args.mihomo)
+        health(sources[PRIMARY_CONFIG], args.mihomo)
+        four_airport_health(sources[FOUR_CONFIG], args.mihomo)
+        dns_policy(sources[PRIMARY_CONFIG], args.mihomo)
+        for name in ACTIVE_CONFIGS:
+            dns_outlet(sources[name], args.mihomo)
     print(f'PASS: {args.suite}', flush=True)
 
 

@@ -1,9 +1,0 @@
-# 公开 Emby 服务与有边界的服务标签匹配。
-DOMAIN,cavps.eu.org
-DOMAIN,emby.aikan.la
-DOMAIN,emby.aikan.cloud
-DOMAIN,emby.haitunt.org
-DOMAIN,random.ouonet.org
-DOMAIN,aikan.la
-DOMAIN,aikan.cloud
-DOMAIN-REGEX,(?i)(^|\.)(emby|tsukimi)([.-]|$)

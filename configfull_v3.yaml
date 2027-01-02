@@ -95,6 +95,7 @@ dns:
   - DOMAIN,maas.qwencloudapi.com,fake-ip
   - DOMAIN,maas.qianwenaiapi.com,real-ip
   - DOMAIN-SUFFIX,z.ai,fake-ip
+  - DOMAIN-SUFFIX,qwen.ai,fake-ip
   - RULE-SET,category-ai-!cn,fake-ip
   - RULE-SET,google_domain,fake-ip
   - RULE-SET,biliintl_domain,fake-ip
@@ -139,6 +140,9 @@ dns:
     - https://dns.alidns.com/dns-query#DIRECT
     - https://doh.pub/dns-query#DIRECT
     "+.z.ai":
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
+    "+.qwen.ai":
     - https://cloudflare-dns.com/dns-query
     - https://dns.google/dns-query
     rule-set:category-ai-!cn,google_domain,biliintl_domain,TVB_domain,category-proxy:
@@ -770,6 +774,8 @@ rules:
 - DOMAIN,maas.qwencloudapi.com,AI
 - DOMAIN,maas.qwencloudapi.com,REJECT
 - DOMAIN,maas.qianwenaiapi.com,DIRECT
+- DOMAIN-SUFFIX,qwen.ai,AI
+- DOMAIN-SUFFIX,qwen.ai,REJECT
 - RULE-SET,alibaba_domain,DIRECT
 - RULE-SET,115_domain,DIRECT
 - RULE-SET,ifast_domain,DIRECT
@@ -950,688 +956,646 @@ rules:
 - MATCH,REJECT
 rule-providers:
   cloudflare_tunnel_ip:
-    type: inline
+    type: http
+    interval: 86400
     behavior: ipcidr
-    payload:
-    - 198.41.192.167/32
-    - 198.41.192.67/32
-    - 198.41.192.57/32
-    - 198.41.192.107/32
-    - 198.41.192.27/32
-    - 198.41.192.7/32
-    - 198.41.192.227/32
-    - 198.41.192.47/32
-    - 198.41.192.37/32
-    - 198.41.192.77/32
-    - 198.41.200.13/32
-    - 198.41.200.193/32
-    - 198.41.200.33/32
-    - 198.41.200.233/32
-    - 198.41.200.53/32
-    - 198.41.200.63/32
-    - 198.41.200.113/32
-    - 198.41.200.73/32
-    - 198.41.200.43/32
-    - 198.41.200.23/32
-    - 2606:4700:a0::1/128
-    - 2606:4700:a0::2/128
-    - 2606:4700:a0::3/128
-    - 2606:4700:a0::4/128
-    - 2606:4700:a0::5/128
-    - 2606:4700:a0::6/128
-    - 2606:4700:a0::7/128
-    - 2606:4700:a0::8/128
-    - 2606:4700:a0::9/128
-    - 2606:4700:a0::10/128
-    - 2606:4700:a8::1/128
-    - 2606:4700:a8::2/128
-    - 2606:4700:a8::3/128
-    - 2606:4700:a8::4/128
-    - 2606:4700:a8::5/128
-    - 2606:4700:a8::6/128
-    - 2606:4700:a8::7/128
-    - 2606:4700:a8::8/128
-    - 2606:4700:a8::9/128
-    - 2606:4700:a8::10/128
+    format: mrs
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/cloudflare-tunnel.mrs
   cf_sensitive_domain:
-    type: inline
+    type: http
+    interval: 86400
     behavior: domain
-    payload:
-    - challenges.cloudflare.com
-    - api.cloudflare.com
-    - api.fed.cloudflare.com
-    - "+.dash.cloudflare.com"
-    - "+.dash.fed.cloudflare.com"
-    - dash.teams.cloudflare.com
-    - "+.cloudflareaccess.com"
-    - cp.cloudflare.com
+    format: mrs
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/cloudflare-sensitive.mrs
   telegram_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/telegram.mrs
   telegram_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Telegram/Telegram.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/telegram.mrs
   banAd_core_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/banAd_core.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-core.mrs
   banAd_pcdn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/banAd_pcdn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/pcdn.mrs
   banAd_low_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/banAd_low.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-low.mrs
   banAd_core_classical:
     type: http
     interval: 86400
     behavior: classical
     format: text
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/banAd_core_classical.list
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/classical/ads-core.list
   banAd_pcdn_classical:
     type: http
     interval: 86400
     behavior: classical
     format: text
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/banAd_pcdn_classical.list
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/classical/pcdn.list
   private_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/private.mrs
   stun_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-stun.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/stun.mrs
   bank_cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-bank-cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/bank-cn.mrs
   xiaomi_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/xiaomi.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/xiaomi.mrs
   biliintl_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/bilibili%40!cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/bilibili-international.mrs
   bilibili_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/bilibili.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/bilibili.mrs
   bahamut_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/bahamut.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/bahamut.mrs
   spotify_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/spotify.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/spotify.mrs
   steamcdn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/Steam-domain.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/steam-download.mrs
   steam_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/steam.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/steam.mrs
   category-ai-!cn:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-ai-!cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ai-international.mrs
   ai_extra_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/ai.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ai-extra.mrs
   youtube_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/youtube.mrs
   google_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/google.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/google.mrs
   github_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/github.mrs
   netflix_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/netflix.mrs
   paypal_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/paypal.mrs
   onedrive_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/onedrive.mrs
   microsoft_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/microsoft.mrs
   apple_update_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-update.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/apple-update.mrs
   apple_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/apple.mrs
   speedtest_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ookla-speedtest.mrs
   tiktok_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/tiktok.mrs
   cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/cn.mrs
   media_cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-media-cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/media-cn.mrs
   category-social-media-!cn:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-social-media-!cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/social-media-international.mrs
   reddit_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/reddit.mrs
   category-finance:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-finance.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/finance.mrs
   category-cryptocurrency:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-cryptocurrency.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/cryptocurrency.mrs
   category-communication:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-communication.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/communication.mrs
   gitbook_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/gitbook.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/gitbook.mrs
   category-dev-download:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/dev-download.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/dev-download.mrs
   disney_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/disney.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/disney.mrs
   hbo_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/hbo.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/hbo.mrs
   primevideo_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/primevideo.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/primevideo.mrs
   NetEaseMusic_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/NetEaseMusic-domain.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/netease-music.mrs
   amazon_commerce_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/amazon-commerce.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/amazon-commerce.mrs
   category-ecommerce:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-ecommerce.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ecommerce.mrs
   appleTV_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/appletv.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/apple-tv.mrs
   Epic_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/epicgames.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/epicgames.mrs
   EA_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/ea.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ea.mrs
   Blizzard_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/blizzard.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/blizzard.mrs
   UBI_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/ubi.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ubisoft.mrs
   playstation_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/playstation.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/playstation.mrs
   xbox_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/xbox.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/xbox.mrs
   Nintendo_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/nintendo.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/nintendo.mrs
   meta_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/meta.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/meta.mrs
   Wise_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/wise.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/wise.mrs
   ifast_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/ifast.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ifast.mrs
   line_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/line.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/line.mrs
   talkatone_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/Talkatone-domain.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/talkatone.mrs
   signal_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/signal.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/signal.mrs
   wechat_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/WeChat.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/wechat.mrs
   category-proxy:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/proxy.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/proxy.mrs
   direct_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/direct.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/direct.mrs
   apple_cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/apple%40cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/apple-cn.mrs
   alibaba_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/alibaba.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/alibaba.mrs
   ai_cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-ai-cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ai-cn.mrs
   discord_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/discord.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/discord.mrs
   fcm_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/googlefcm.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/googlefcm.mrs
   emby_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/emby.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/emby.mrs
   emby_classical:
     type: http
     interval: 86400
     behavior: classical
     format: text
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/emby_classical.list
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/classical/emby.list
   pt_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-pt.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/pt.mrs
   public-tracker_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-public-tracker.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/public-tracker.mrs
   115_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/115.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/115.mrs
   twitch_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/twitch.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/twitch.mrs
   category-porn:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-porn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/porn.mrs
   iptv_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/iptv.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/iptv.mrs
   googlevpn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/googleVPN.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/google-vpn.mrs
   TVB_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/tvb.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/tvb.mrs
   game_cn_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/category-games%40cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/games-cn.mrs
   fakeip_filter_domain:
     type: http
     interval: 86400
     behavior: domain
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/Domain/fakeip-filter.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/fake-ip-filter.mrs
   bilibili_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo-lite/geoip/bilibili.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/bilibili.mrs
   cn_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/cn.mrs
   google_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/google.mrs
   netflix_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/netflix.mrs
   facebook_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/facebook.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/facebook.mrs
   twitter_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/twitter.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/twitter.mrs
   private_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/private.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/private.mrs
   talkatone_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/IP/Talkatone-ip.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/talkatone.mrs
   steamcdn_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/IP/steamCDN-ip.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/steam-download.mrs
   NetEaseMusic_ip:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/IP/NetEaseMusic-ip.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/netease-music.mrs
   google_asn_cn:
     type: http
     interval: 86400
     behavior: ipcidr
     format: mrs
     proxy: 规则更新
-    url: https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/IP/AS24424.mrs
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/ipcidr/google-cn.mrs

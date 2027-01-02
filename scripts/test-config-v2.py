@@ -90,13 +90,22 @@ def static(source, four, policy):
     rules = source['sub-rules']['分流-业务规则']
     openai = next(rule for rule in rules if 'RULE-SET,ai_extra_domain' in rule)
     assert rules.index('RULE-SET,cf_sensitive_domain,CF') < rules.index(openai)
+    broad_cn = next(i for i, rule in enumerate(rules) if rule.startswith('AND,((RULE-SET,cn_domain)'))
+    assert rules.index(openai) < broad_cn
+    assert rules.index('RULE-SET,ai!cn_domain,AI') < broad_cn
+    qwen = rules.index('DOMAIN-SUFFIX,qwen.ai,AI')
+    assert qwen < rules.index('RULE-SET,alibaba_domain,DIRECT')
+    assert qwen < rules.index('RULE-SET,ai_cn_domain,DIRECT')
+    assert F.provider_path(source['rule-providers']['cf_sensitive_domain']) == 'mihomo/domain/cloudflare-sensitive.mrs'
+    assert F.provider_path(source['rule-providers']['ai_extra_domain']) == 'mihomo/domain/ai-extra.mrs'
 
 
 def routing(source, mihomo):
     # 保留真实菜单与主入口，只替换网络依赖；域名覆盖由维护源对照验收。
     with tempfile.TemporaryDirectory(prefix='mihomo-v2-route-') as directory, ExitStack() as sockets, F.Runtime(directory, mihomo) as rt:
         config = rt.base(source)
-        config['rule-providers'] = {'cf_sensitive_domain': copy.deepcopy(source['rule-providers']['cf_sensitive_domain'])}
+        config['rule-providers'] = F.prepare_rules(
+            source, F.rules_data_dir(), Path(directory), names=('cf_sensitive_domain',))
         config['proxy-groups'] = []
         for original in source['proxy-groups']:
             name = original['name']

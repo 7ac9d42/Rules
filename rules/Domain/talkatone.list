@@ -1,5 +1,0 @@
-# Talkatone 第一方域名与经 RIR 证实的产品专用网段。
-DOMAIN-SUFFIX,tktn.at
-DOMAIN-SUFFIX,tktn.be
-DOMAIN-SUFFIX,talkatone.com
-IP-CIDR,50.117.27.96/29

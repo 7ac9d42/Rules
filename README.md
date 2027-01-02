@@ -1,6 +1,6 @@
 # Rules
 
-基于 [Lanlan13-14/Rules](https://github.com/Lanlan13-14/Rules) 的自用分支，维护 Mihomo 配置与分流规则。不接受需求类 issue，欢迎问题反馈和讨论。
+基于 [Lanlan13-14/Rules](https://github.com/Lanlan13-14/Rules) 的自用分支，维护 Mihomo 配置。分流规则与规则集数据独立维护在 [7ac9d42/Rules-Data](https://github.com/7ac9d42/Rules-Data) 的 `main` 分支；两仓库相互独立，不使用 Git submodule 或链接。配置中的规则 provider 直接指向 Rules-Data `main` 的 `mihomo/` 产物（`https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/...`），本仓库不保存规则集，规则来源、构建与维护说明见 Rules-Data 仓库。不接受需求类 issue，欢迎问题反馈和讨论。
 
 ## 配置与维护
 
@@ -11,7 +11,7 @@
 | [configfull_v2.yaml](configfull_v2.yaml) | 新版试用三机场：CF／TG 双探针，61 个组，无 rematch |
 | [configfull_v2_4.yaml](configfull_v2_4.yaml) | 新版试用四机场：CF／TG 双探针，72 个组，无 rematch |
 
-每次导入一份完整配置，无需拼接。新旧配置均以官方 **Mihomo v1.19.30** 为兼容基线。新版独立试用，不替换旧下载地址、维护源或生成命令；规则库继续共享，每日规则更新照常进行。
+每次导入一份完整配置，无需拼接。新旧配置均以官方 **Mihomo v1.19.30** 为兼容基线。新版独立试用，不替换旧下载地址、维护源或生成命令；所有版本共用 Rules-Data 发布的规则集，由 Rules-Data 每日更新。
 
 兼容版维护源为 [common.yaml](config-source/common.yaml) 和两个模型文件 [three-airports.yaml](config-source/three-airports.yaml)、[four-airports.yaml](config-source/four-airports.yaml)。共同源维护设备设置、机场订阅、地区识别、准入、探针、业务规则和规则集；模型文件只声明启用机场、优先顺序、敏感池目标及业务默认覆盖。模型按顶层字段覆盖共同源，不进行递归合并；`business-defaults` 单独按业务名覆盖默认项。
 
@@ -88,7 +88,7 @@ Hugging Face 的 `router.huggingface.co`、`api-inference.huggingface.co`、`end
 
 游戏平台使用 PlayStation 与 Xbox 规则，不再将整个 Sony 集团纳入游戏；共用 Sony 认证、Microsoft 短链和 OneDrive 更新 CDN 继续由 CN 规则直连。TikTok 规则先于泛 CN，海外 CDN 跟随业务手选，默认仍为 DIRECT。金融集合先于电商父域；`aws.amazon.com` 及其子域走默认代理，不随 Amazon 零售分流。手工通用代理域名在全部明确业务域名之后、服务 IP 兜底之前匹配，避免共享 IP 归属覆盖域名政策；未知域名的国内 IP 直连兜底保留。
 
-新版 CN 仍沿用 MetaCubeX 基准，由 `scripts/build/cn.sh` 在每日构建时补回 ChinaMax 转换中丢失的精确主机名并删除异常的 `+.full`；保留上游排除项、原规则顺序及 DNS 引用，不扩大为父域直连。Steam 国内域名已包含在 `game_cn_domain`，新版不再重复加载独立 Steam 国内集。
+新版 CN 仍沿用 MetaCubeX 基准，由 Rules-Data 每日构建补回 ChinaMax 转换中丢失的精确主机名并删除异常的 `+.full`；保留上游排除项、原规则顺序及 DNS 引用，不扩大为父域直连。Steam 国内域名已包含在 `game_cn_domain`，新版不再重复加载独立 Steam 国内集。
 
 新版移除 DNS代理组及 DoH 的 `#DNS代理` 强制出口，保留 `respect-rules: true`、节点域名独立解析、国内直连解析和 Fake-IP。DNS 上游连接恢复按路由规则选择出口；`strict-route` 是 TUN 路由限制，不保证 DNS 上游与目标网站使用同一节点。代理支持域名转发时，目标解析由对应出口完成。[Mihomo DNS 说明](https://wiki.metacubex.one/config/dns/)
 
@@ -194,13 +194,13 @@ OpenClash 的设置必须与模板配合；原始 YAML 无法禁止客户端覆�
 
 `challenges.cloudflare.com` 的 Turnstile 脚本随 AI 选择；默认专用池路径下，ChatGPT 与该质询入口共用池内选点。网站自身 `/cdn-cgi/challenge-platform/…` 的 JS 质询仍随网站域名分流。域名规则不能识别 HTTPS 路径，不增加 MITM。CF 探针 204 不代表质询成功；AI 手选普通政策时仍按目标分类使用 Google／CF 物理组，不保证最终节点相同。AI 改选出口或专用池故障回退仍可能更换 IP，其他业务的网站与质询入口也未必使用同一出口。[Turnstile 脚本](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/)、[JS 检测路径](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/)、[质询出口限制](https://developers.cloudflare.com/cloudflare-challenges/concepts/how-challenges-work/)。
 
-AI 本地补充源为 [ai.list](scripts/data/ai.list)，通过 `scripts/build/ai.sh` 生成 YAML/MRS，再由 `ai_extra_domain` 接入配置；每日上游同步后仍能重建，不直接在 `rules/` 维护补充。它与国外 AI 集位于宽泛国内域名、通用代理和 CF 明确端点之前，国内 AI、明确下载及现有隐私规则保持优先。第一方后缀覆盖认证、API、ChatGPT/Codex 控制通道、桌面资源及附件；专属 Azure/CDN 主机使用精确匹配，LiveKit 仅限定既有专属子域，不扩大到整个共享云平台。桌面更新补入 `oaisidekickupdates.blob.core.windows.net`；既有 Statsig 遥测拦截不因 AI 补充而放行。[官方桌面端点](https://learn.chatgpt.com/docs/enterprise/govcloud-configuration)、[上游 OpenAI 集](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list)。
+AI 补充由 Rules-Data 的 `ai-extra` 规则集经 `ai_extra_domain` 接入配置，数据维护见 Rules-Data 仓库。它与国外 AI 集位于宽泛国内域名、通用代理和 CF 明确端点之前，国内 AI、明确下载及现有隐私规则保持优先。第一方后缀覆盖认证、API、ChatGPT/Codex 控制通道、桌面资源及附件；专属 Azure/CDN 主机使用精确匹配，LiveKit 仅限定既有专属子域，不扩大到整个共享云平台。桌面更新补入 `oaisidekickupdates.blob.core.windows.net`；既有 Statsig 遥测拦截不因 AI 补充而放行。[官方桌面端点](https://learn.chatgpt.com/docs/enterprise/govcloud-configuration)、[上游 OpenAI 集](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list)。
 
 社区补充覆盖附件存储 `fileserviceuploadsperm.blob.core.windows.net`、功能配置 `featuregates.org`／`featureassets.org`／`prodregistryv2.org`、登录 CDN 和历史 Arkose 验证码主机。共享平台只列具体主机，不整体接管 Azure、Auth0 或 Arkose。异步回复通道使用锚定的 `DOMAIN-REGEX` 覆盖 `chatgpt-async-webps-prod-区域-编号.webpubsub.azure.com`，并保留历史生产主机 `fp-async-webps-prod.webpubsub.azure.com`；不覆盖 staging 或任意 Web PubSub 服务。旧客户端记录用于兼容，不能证明最新客户端仍调用所有主机。[附件下载记录](https://github.com/lencx/ChatGPT/issues/1033)、[功能配置记录](https://github.com/terminalcommandnewsletter/everything-chatgpt#statsig-feature-gates)、[社区规则](https://github.com/imetn/SurgeToolkit/blob/main/Rules/ai.list)、[异步通道故障记录](https://github.com/EFForg/privacybadger/issues/2949)。
 
 官方 Remote Control 的配对、主机发现和中继属于此次 AI 域名核对范围。社区日志确认 `wss://chatgpt.com/backend-api/wham/remote/control/server` 和桌面云端通道 `wss://codex-cloud-backend.chatgpt.com/`；它们与 `codex-cloud-environments.chatgpt.com` 均被现有 `chatgpt.com` 后缀覆盖，不重复添加子域名规则。回归验证这些域名的 AI 分流和选择隔离，不代表真实配对、长连接或重连已验证；绕过系统代理的连接仍需实际进入代理/TUN 才能应用规则。自定义 SSH 主机不按端口泛归 AI。[Remote Control 日志](https://github.com/openai/codex/issues/39856)、[桌面云端 WebSocket 排查](https://github.com/openai/codex/issues/49829)。
 
-AI 构建会移除相同条目及被后缀包含的子域条目，校验同时拒绝维护源中的这两类冗余。已有第一方后缀作为本地覆盖保障保留，不照抄外部 AI 集的所有条目；专属 CDN 和动态 Azure 通道只补缺口。`api.statsig.com` 的既有隐私拦截保持优先，即使部分客户端使用它初始化配置，也不在本次补齐中自动放行。
+已有第一方后缀作为本地覆盖保障保留，不照抄外部 AI 集的所有条目；专属 CDN 和动态 Azure 通道只补缺口。`api.statsig.com` 的既有隐私拦截保持优先，即使部分客户端使用它初始化配置，也不在本次补齐中自动放行。
 
 TG 只覆盖三机场的两种、四机场的三种顶层机场优先。两模型分别有 11、16 个 TG 隐藏组，测速叶子与上层回退均使用同一 URL、预期 501。固定地区选项继续使用 Google／CF／GitHub 分类；GLOBAL 及敏感专用池保持原探针。TG 作用域从模型的 `priority-order` 自动推导，不另维护一份策略名单。
 
@@ -254,72 +254,69 @@ OpenClash 使用原始模板并关闭 Smart 自动转换，设置 `auto_smart_sw
 
 ## 构建与验证
 
-规则构建依赖 Bash、curl、Git、jq、Node.js 24、Ruby 和固定 Mihomo v1.19.30；配置测试另需 Python 3 与 GNU `timeout`。Python、Ruby 仅使用标准库。
+配置生成依赖 Ruby；配置测试另需 Python 3 与 GNU `timeout`；规则集校验与配置回归使用本地 Mihomo v1.19.30 与 Rules-Data 克隆。Python、Ruby 仅使用标准库。规则数据不在本仓库构建，其来源、构建、校验与发布见 [Rules-Data](https://github.com/7ac9d42/Rules-Data)。
 
-每日北京时间 08:00 的规则流程只执行：同步上游 `rules/` → 运行所有 `scripts/build/*.sh` → 校验产物一次 → 提交规则变化。公开规则、手工源和构建脚本不仅服务这两份配置，继续保留。该流程不运行配置回归，也不下载回归使用的外部规则快照。
-
-手工规则源位于 `scripts/data/` 和 `sources/Telegram/`；修改后运行对应构建脚本，再检查：
+规则集校验与配置回归从 `RULES_DATA_DIR` 指定的 Rules-Data 克隆读取 `mihomo/` 与 `metadata/manifest.json`，未设置时默认读取 `.data`。本地先浅克隆 Rules-Data，再执行：
 
 ```sh
-ruby scripts/validate-rules.rb
+git clone --depth 1 --branch main https://github.com/7ac9d42/Rules-Data.git /path/to/Rules-Data
+RULES_DATA_DIR=/path/to/Rules-Data ruby scripts/validate-rules.rb
 ```
 
-产物校验覆盖 YAML/MRS 配对、内容及源文件一致性、域名冲突、关键范围保护和构建脚本语法。指定 `--config` 只校验配置，不扫描规则库；参数可重复：
+不带参数时校验全部 `configfull*.yaml`；校验会确认配置中所有规则 provider 指向 Rules-Data `main` 的对应产物，并按 `metadata/manifest.json` 核对每个文件的 path、behavior、format 与 sha256。只校验指定配置时重复传入 `--config`：
 
 ```sh
-ruby scripts/validate-rules.rb --config configfull_new.yaml --config configfull_new_4.yaml
+RULES_DATA_DIR=/path/to/Rules-Data ruby scripts/validate-rules.rb --config configfull_new.yaml --config configfull_new_4.yaml
 ```
 
-配置检查使用独立只读 CI，在新旧配置、维护源、回归脚本或相关校验／工作流变化时触发，也可手动运行；单纯更新规则不触发。自动 CI 仅用固定 v1.19.30 对四份配置执行 `static`，保留生成一致性、内核加载和结构约束检查，不下载外部规则快照、不等待故障切换、不重复运行第二内核。使用 runner 预装 Ruby/Python，缓存内核，整个任务限时 5 分钟。
+配置检查使用独立只读 CI，在配置、维护源、回归脚本或相关校验／工作流变化时触发，也可手动运行；Rules-Data 更新不触发。CI 只浅克隆一次 Rules-Data `main` 到 `.data`，使用 runner 预装 Ruby/Python、缓存固定 v1.19.30 内核，以矩阵并行执行 v1、v2／v3 的生成一致性、`static` 检查与规则集校验，不下载外部规则快照、不等待故障切换、不重复运行第二内核。
 
-新版检查默认 `static`；运行机制变更时按需使用 `smoke`，复用本地代理／DNS 夹具验证 CF／TG 菜单、Speedtest 跟随、UDP 首命中、DNS/GLOBAL、地区手选及独立选点，不下载外部规则快照、不复制旧版完整测试。域名规则迁移通过源数据对照验收，模拟流量不代表公网业务可用。
+新版检查默认 `static`；运行机制变更时按需使用 `smoke`，复用本地代理／DNS 夹具验证 CF／TG 菜单、Speedtest 跟随、UDP 首命中、DNS/GLOBAL、地区手选及独立选点，不下载外部规则快照、不复制旧版完整测试。模拟流量不代表公网业务可用。
 
 检查中的探针参数和业务默认读取 `policy.yaml`，调整这些值无需另改测试；CF／TG 分工、有效引用和独立组隔离仍受检查。动态用例显式设置自己的手选场景，不依赖当前业务默认。
 
 ```sh
-python3 scripts/test-config-v2.py --mihomo /path/to/mihomo-v1.19.30
-python3 scripts/test-config-v2.py --suite smoke --mihomo /path/to/mihomo-v1.19.30
+RULES_DATA_DIR=/path/to/Rules-Data python3 scripts/test-config-v2.py --mihomo /path/to/mihomo-v1.19.30
+RULES_DATA_DIR=/path/to/Rules-Data python3 scripts/test-config-v2.py --suite smoke --mihomo /path/to/mihomo-v1.19.30
 ```
 
-以下分级和快照参数仅用于兼容版回归：
+以下分级仅用于兼容版回归：
 
 | 回归级别 | 覆盖范围 |
 |---|---|
-| `static` | 两产物生成一致性、两份配置基础加载及引用／循环／菜单／专用池隔离；不下载规则 |
+| `static` | 两产物生成一致性、两份配置基础加载及引用／循环／菜单／专用池隔离；不下载外部规则 |
 | `smoke` | 两模型关键业务及默认出口、业务更名后的选择迁移、日本专用池按延迟选点与故障切换、手选在池类型变更及重载／重启后保留和解除固定、四类探针分类及 TG 作用域、UDP、Fake-IP、GLOBAL |
 | `full`（默认） | 再验证节点准入、探测范围／去重、故障隔离／恢复、同区测速、DNS 策略及实际出口／上游冗余／CF 与 Google 探针隔离、手选重载／重启、订阅移除及空池 |
 
 ```sh
-python3 scripts/test-config.py --suite static
-python3 scripts/test-config.py --suite full --mihomo /path/to/mihomo-v1.19.30 --rules-dir /tmp/config-rules
-python3 scripts/test-config.py --suite smoke --mihomo /path/to/mihomo-v1.19.31 --rules-dir /tmp/config-rules
+RULES_DATA_DIR=/path/to/Rules-Data python3 scripts/test-config.py --suite static
+RULES_DATA_DIR=/path/to/Rules-Data python3 scripts/test-config.py --suite full --mihomo /path/to/mihomo-v1.19.30
+RULES_DATA_DIR=/path/to/Rules-Data python3 scripts/test-config.py --suite smoke --mihomo /path/to/mihomo-v1.19.31
 ```
 
-`--mihomo` 默认为 `MIHOMO_BIN` 或 PATH 中的 mihomo。不指定 `--rules-dir` 时使用临时快照；指定目录不存在则创建，已存在则核验 URL、SHA256 与工作区规则版本，不静默修补。更换来源后需使用新的快照目录。本仓库规则读取工作区产物，外部规则从配置 URL 下载；失败不退化为模拟规则。
+`--mihomo` 默认为 `MIHOMO_BIN` 或 PATH 中的 mihomo；`RULES_DATA_DIR` 未设置时默认读取 `.data`。测试从本地 Rules-Data 克隆加载规则集并核对 manifest，不访问公网规则 URL；规则缺失或校验失败时不退化为模拟规则。
 
 运行回归需允许回环监听。测试使用公开规则与本地模拟代理，不使用真实机场订阅，不验证公网端点、设备 TUN、吞吐、长期推送或媒体解锁；生成和测试不部署到设备。
 
-域名回归保留认证、远程通道、CDN 重叠及动态主机的代表见证，不逐条重测同类域名；完整源/YAML/MRS 一致性由规则校验负责。AI 选择切换只验证规则集与动态规则两类入口，组名缓存迁移只运行一模型；两模型业务默认出口和机场差异仍分别验证。
+域名回归保留认证、远程通道、CDN 重叠及动态主机的代表见证，不逐条重测同类域名；规则产物的完整一致性由 Rules-Data 构建负责。AI 选择切换只验证规则集与动态规则两类入口，组名缓存迁移只运行一模型；两模型业务默认出口和机场差异仍分别验证。
 
 ## 项目文件与实现依据
 
 ```text
-configfull_new.yaml / configfull_new_4.yaml    可导入的正式配置
+configfull_*.yaml                           可导入的正式配置
 config-source/common.yaml                   共同维护源
 config-source/three-airports.yaml / four-airports.yaml  模型差异
-scripts/build-config.rb                     两模型离线生成及一致性检查
+scripts/build-config.rb                     兼容版两模型离线生成及一致性检查
 config-source/v2/                           新版设备设置、出口政策、有序规则
-scripts/build-config-v2.rb                  新版两模型离线生成，不改写兼容版
+scripts/build-config-v2.rb                  新版／v3 两模型离线生成及一致性检查
 scripts/test-config-v2.py                   新版精简 static / 按需 smoke
-scripts/test-config.py / mihomo_fixture.py   共用配置回归与回环夹具
-scripts/validate-rules.rb                    规则产物或指定配置基础校验
-scripts/build/ / scripts/data/              规则构建与手工规则源
-scripts/canonicalize-domain-rules.awk        直连／代理域名覆盖去重
-sources/Telegram/                          Telegram 构建源
-rules/ / icon/                             公开规则产物与图标
-.github/workflows/main.yml                  每日规则同步、构建、校验、发布
-.github/workflows/config-check.yml          配置变更及手动回归
+scripts/test-config.py / mihomo_fixture.py   共用配置回归、回环夹具与规则集加载
+scripts/validate-rules.rb                   配置校验及 Rules-Data manifest 核对
+icon/                                       组图标
+.github/workflows/config-check.yml          配置变更及手动检查
 ```
+
+规则集产物与来源在 [Rules-Data](https://github.com/7ac9d42/Rules-Data) 维护。
 
 历史配置从 Git 查阅，临时诊断脚本与研究笔记不作为项目文件维护。实现语义以官方文档及固定版本源码为准：
 

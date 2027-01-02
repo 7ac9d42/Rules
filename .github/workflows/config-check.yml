@@ -27,13 +27,22 @@ concurrency:
 
 env:
   PYTHONDONTWRITEBYTECODE: '1'
+  RULES_DATA_DIR: ${{ github.workspace }}/.data
 
 jobs:
-  check:
+  static:
+    name: Validate all configurations
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: 7ac9d42/Rules-Data
+          ref: main
+          path: .data
+          fetch-depth: 1
 
       - uses: actions/cache@v6
         with:
@@ -52,6 +61,7 @@ jobs:
             curl --fail --show-error --silent --location --max-time 120 \
               "https://github.com/MetaCubeX/mihomo/releases/download/${version}/mihomo-linux-amd64-${version}.gz" \
               -o "${RUNNER_TEMP}/mihomo-${version}.gz"
+            echo "cf06ce2c7d1421bdbda14ee4a5b6046672dc35ebf8eecd8e77504ec3c0ed9a84  ${RUNNER_TEMP}/mihomo-${version}.gz" | sha256sum -c -
             gunzip -c "${RUNNER_TEMP}/mihomo-${version}.gz" > "$binary"
           fi
           chmod +x "$binary"
@@ -59,13 +69,16 @@ jobs:
           printf '%s\n' "$version_output"
           [[ "$version_output" == *"Mihomo Meta ${version} "* || "$version_output" == *"Mihomo Meta ${version#v} "* ]]
 
-      - name: Minimal checks for legacy and v2 models
+      - name: Check all versions against one Rules-Data snapshot
+        env:
+          MIHOMO_BIN: ${{ runner.tool_cache }}/mihomo/v1.19.30/mihomo
+          GOMAXPROCS: '2'
         run: |
           set -euo pipefail
-          python3 scripts/test-config.py --suite static \
-            --mihomo "${RUNNER_TOOL_CACHE}/mihomo/v1.19.30/mihomo"
-          python3 scripts/test-config-v2.py --suite static \
-            --mihomo "${RUNNER_TOOL_CACHE}/mihomo/v1.19.30/mihomo"
-          ruby scripts/build-config-v2.rb --v3 --check
-          MIHOMO_BIN="${RUNNER_TOOL_CACHE}/mihomo/v1.19.30/mihomo" \
-            ruby scripts/validate-rules.rb --config configfull_v3.yaml --config configfull_v3_4.yaml
+          python3 scripts/test-config.py --suite static & v1=$!
+          python3 scripts/test-config-v2.py --suite static & v2=$!
+          (ruby scripts/build-config-v2.rb --v3 --check &&
+            ruby scripts/validate-rules.rb --config configfull_v3.yaml --config configfull_v3_4.yaml) & v3=$!
+          rc=0
+          for pid in "$v1" "$v2" "$v3"; do wait "$pid" || rc=1; done
+          exit "$rc"

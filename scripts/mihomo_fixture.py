@@ -1,12 +1,12 @@
 """配置回归的回环夹具；无订阅凭据，不接触设备运行目录。"""
 import base64
-import concurrent.futures
 import copy
 from dataclasses import dataclass, field
 import hashlib
 import http.client
 import ipaddress
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -20,6 +20,42 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
+RULES_DATA_BASE = 'https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/'
+
+
+def rules_data_dir():
+    return Path(os.environ.get('RULES_DATA_DIR') or ROOT / '.data')
+
+
+def provider_path(provider):
+    assert provider.get('type') == 'http' and 'payload' not in provider, provider.get('url', provider.get('type'))
+    url = provider.get('url')
+    assert isinstance(url, str) and url.startswith(RULES_DATA_BASE), url
+    return url.removeprefix(RULES_DATA_BASE)
+
+
+def load_manifest(directory):
+    manifest = json.loads((Path(directory) / 'metadata/manifest.json').read_text())
+    files = manifest['files']
+    assert isinstance(files, dict), 'manifest files 必须是对象'
+    return files
+
+
+def validate_providers(source, directory=None):
+    directory = Path(directory or rules_data_dir())
+    files = load_manifest(directory)
+    for name, provider in source['rule-providers'].items():
+        path = provider_path(provider)
+        entry = files.get(path)
+        assert isinstance(entry, dict), f'{name}: manifest 缺少 {path}'
+        assert entry.get('behavior') == provider['behavior'], (name, path, 'behavior')
+        assert entry.get('format') == provider['format'], (name, path, 'format')
+        sha = entry.get('sha256')
+        assert isinstance(sha, str) and len(sha) == 64, f'{name}: 无效 manifest sha256'
+        file = directory / path
+        assert file.is_file(), f'{name}: 缺少 {path}'
+        assert digest(file) == sha, f'{name}: {path} sha256 不符'
+    return files
 
 
 def load(path):
@@ -354,60 +390,23 @@ class Runtime:
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def prepare_rules(source, rules_dir, runtime):
-    manifest = json.loads((rules_dir / 'manifest.json').read_text())
-    entries = {item['name']: item for item in manifest['providers']}
+def prepare_rules(source, rules_dir, runtime, names=None):
+    rules_dir = Path(rules_dir)
+    files = load_manifest(rules_dir)
+    selected = source['rule-providers'].items() if names is None else (
+        (name, source['rule-providers'][name]) for name in names)
     prepared = {}
-    for name, provider in source['rule-providers'].items():
-        if provider['type'] == 'inline':
-            prepared[name] = copy.deepcopy(provider)
-            continue
-        item = entries.get(name, {})
-        assert item.get('url') == provider['url'], f'{name}: 快照 URL 与配置不一致'
-        assert item.get('status') in {'downloaded', 'workspace'}, f'{name}: 缺少原始规则'
-        filename = item['file']
-        assert Path(filename).name == filename, f'{name}: 快照 file 必须是文件名'
-        path = rules_dir / filename
-        assert digest(path) == item['sha256'], f'{name}: 规则 SHA256 不符'
-        prefix = 'https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/'
-        if provider['url'].startswith(prefix):
-            current = ROOT / 'rules' / urllib.parse.unquote(provider['url'][len(prefix):])
-            assert digest(current) == item['sha256'], f'{name}: 工作区规则已变化，请重建快照'
+    for name, provider in selected:
+        path = provider_path(provider)
+        entry = files.get(path)
+        assert isinstance(entry, dict), f'{name}: manifest 缺少 {path}'
+        assert entry.get('behavior') == provider['behavior'], (name, path, 'behavior')
+        assert entry.get('format') == provider['format'], (name, path, 'format')
+        source_path = rules_dir / path
+        assert source_path.is_file(), f'{name}: 缺少 {path}'
+        assert digest(source_path) == entry.get('sha256'), f'{name}: {path} SHA256 不符'
         target = runtime / f'{name}.{provider["format"]}'
-        shutil.copyfile(path, target)
+        shutil.copyfile(source_path, target)
         prepared[name] = {'type': 'file', 'behavior': provider['behavior'],
                           'format': provider['format'], 'path': str(target)}
     return prepared
-
-def snapshot(sources, directory):
-    """一次下载待测配置所需并集；已有快照只校验，不悄悄补齐或替换。"""
-    providers = {}
-    for source in sources:
-        for name, provider in source['rule-providers'].items():
-            if provider['type'] == 'http':
-                assert name not in providers or providers[name]['url'] == provider['url'], name
-                providers[name] = provider
-    if directory.exists():
-        assert (directory / 'manifest.json').is_file(), '快照不完整，请删除该临时目录后重试'
-        return
-    directory.mkdir(parents=True)
-    prefix = 'https://raw.githubusercontent.com/7ac9d42/Rules/refs/heads/main/rules/'
-    def collect(item):
-        name, provider = item
-        url = provider['url']
-        target = directory / f'{name}.{provider["format"]}'
-        if url.startswith(prefix):
-            shutil.copyfile(ROOT / 'rules' / urllib.parse.unquote(url[len(prefix):]), target)
-            status = 'workspace'
-        else:
-            subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '1',
-                            '--max-time', '30', '--output', str(target), url], check=True, timeout=70)
-            status = 'downloaded'
-        assert target.stat().st_size > 0, (name, '规则文件为空')
-        return dict(name=name, url=url, file=target.name, sha256=digest(target), status=status)
-    executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
-    try:
-        entries = list(executor.map(collect, providers.items()))
-    finally:
-        executor.shutdown(wait=True, cancel_futures=True)
-    (directory / 'manifest.json').write_text(json.dumps({'providers': entries}, indent=2) + '\n')
