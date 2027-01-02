@@ -97,6 +97,9 @@ dns:
   - DOMAIN-SUFFIX,mcdn.bilivideo.cn,real-ip
   - DOMAIN-SUFFIX,proxy.golang.org,real-ip
   - DOMAIN-SUFFIX,steamserver.net,real-ip
+  - RULE-SET,banAd_core_domain,fake-ip
+  - RULE-SET,banAd_pcdn_domain,fake-ip
+  - RULE-SET,banAd_extended_domain,fake-ip
   - RULE-SET,google_domain,fake-ip
   - RULE-SET,biliintl_domain,fake-ip
   - RULE-SET,TVB_domain,fake-ip
@@ -2134,6 +2137,7 @@ sub-rules:
   - RULE-SET,banAd_core_classical,隐私拦截
   - RULE-SET,banAd_pcdn_domain,隐私拦截
   - RULE-SET,banAd_pcdn_classical,隐私拦截
+  - RULE-SET,banAd_extended_domain,隐私拦截
   - RULE-SET,appleTV_domain,境外影音
   - RULE-SET,apple_update_domain,Apple
   - DOMAIN-SUFFIX,mytv.com.hk,TVB站点
@@ -2358,6 +2362,13 @@ rule-providers:
     format: mrs
     proxy: 规则更新
     url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/pcdn.mrs
+  banAd_extended_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-extended.mrs
   banAd_low_domain:
     type: http
     interval: 86400

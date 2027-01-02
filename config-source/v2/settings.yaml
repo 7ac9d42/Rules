@@ -88,6 +88,10 @@ dns:
   - DOMAIN-SUFFIX,xbox.microsoft.com,real-ip
   - DOMAIN-SUFFIX,proxy.golang.org,real-ip
   - DOMAIN-SUFFIX,steamserver.net,real-ip
+  # 先保留协议例外，再让独立部署的广告连接带着域名进入规则匹配。
+  - RULE-SET,banAd_core_domain,fake-ip
+  - RULE-SET,banAd_pcdn_domain,fake-ip
+  - RULE-SET,banAd_extended_domain,fake-ip
   # 与业务路由一致，仅区分已确认的百炼／QwenCloud API 主机。
   - DOMAIN,coding-intl.dashscope.aliyuncs.com,fake-ip
   - DOMAIN,dashscope-intl.aliyuncs.com,fake-ip

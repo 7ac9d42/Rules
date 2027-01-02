@@ -146,6 +146,12 @@ OpenClash 的设置必须与模板配合；原始 YAML 无法禁止客户端覆�
 
 源码核对固定在 OpenClash `3b4ec32c` 与 Smart `77af4804`：[自动转换及探针覆写](https://github.com/vernesong/OpenClash/blob/3b4ec32c747c52aea1501e3b6d1b66c604715410/luci-app-openclash/root/usr/share/openclash/yml_rules_change.sh#L330)、[DNS／TUN 处理](https://github.com/vernesong/OpenClash/blob/3b4ec32c747c52aea1501e3b6d1b66c604715410/luci-app-openclash/root/usr/share/openclash/yml_change.sh#L567)、[SmartTarget 赋值](https://github.com/vernesong/mihomo/blob/77af4804d091d89b871c99b52d50915f4a600d81/tunnel/tunnel.go#L673)、[分类及学习粒度](https://github.com/vernesong/mihomo/blob/77af4804d091d89b871c99b52d50915f4a600d81/component/smart/target.go#L112)、[ASN 解析](https://github.com/vernesong/mihomo/blob/77af4804d091d89b871c99b52d50915f4a600d81/adapter/outboundgroup/smart.go#L1126)、[出口探针](https://github.com/vernesong/mihomo/blob/77af4804d091d89b871c99b52d50915f4a600d81/component/smart/exit.go#L48)。两份 v3 原文件通过普通内核检查；实际 OpenClash 转换代码处理后的文件通过同提交 Smart 内核检查；规则学习目标、筛选／显示属性、空池拒绝和 UDP 防穿透机制已有本地回环夹具验证。未在实际路由器部署验证。CI 只做生成一致性及已有普通内核的配置检查，不下载第二套内核或运行联网学习测试。
 
+## 独立广告过滤
+
+三代配置均不依赖 MosDNS 拦截。核心、PCDN 与 `ads-extended` 走「隐私拦截」，先于微信、阿里和通用国内直连；容易影响推送等业务的 `ads-low` 保留在指定业务之后。独立使用 Fake-IP 时先满足本地和协议的真实地址要求，再为前三组域名保留 Fake-IP 映射。Fake-IP 不等于拦截，最终动作由连接规则和「隐私拦截」选择决定。
+
+`DIRECT` 是流量进入内核后的出口决定，不等于绕过内核。如果路由器防火墙已让连接绕开 Clash，或客户端使用外部解析且连接未携带可识别域名，连接层不能保证拦截；此时仍需 DNS 层过滤。
+
 ## 兼容版出口与手选
 
 普通自动路径为：业务 select → 机场优先或固定地区 rematch → 共享目标分类 → 对应探针 fallback → 同机场同地区 url-test。同区池按延迟选点，跨地区链路先换同机场地区，再跨机场；固定地区始终留在选定地区。

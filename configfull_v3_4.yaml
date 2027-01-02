@@ -88,6 +88,9 @@ dns:
   - DOMAIN-SUFFIX,xbox.microsoft.com,real-ip
   - DOMAIN-SUFFIX,proxy.golang.org,real-ip
   - DOMAIN-SUFFIX,steamserver.net,real-ip
+  - RULE-SET,banAd_core_domain,fake-ip
+  - RULE-SET,banAd_pcdn_domain,fake-ip
+  - RULE-SET,banAd_extended_domain,fake-ip
   - DOMAIN,coding-intl.dashscope.aliyuncs.com,fake-ip
   - DOMAIN,dashscope-intl.aliyuncs.com,fake-ip
   - DOMAIN,dashscope-us.aliyuncs.com,fake-ip
@@ -910,6 +913,8 @@ rules:
 - RULE-SET,banAd_pcdn_domain,REJECT
 - RULE-SET,banAd_pcdn_classical,隐私拦截
 - RULE-SET,banAd_pcdn_classical,REJECT
+- RULE-SET,banAd_extended_domain,隐私拦截
+- RULE-SET,banAd_extended_domain,REJECT
 - RULE-SET,appleTV_domain,境外影音
 - RULE-SET,appleTV_domain,REJECT
 - RULE-SET,apple_update_domain,Apple
@@ -1154,6 +1159,13 @@ rule-providers:
     format: mrs
     proxy: 规则更新
     url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/pcdn.mrs
+  banAd_extended_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    proxy: 规则更新
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-extended.mrs
   banAd_low_domain:
     type: http
     interval: 86400

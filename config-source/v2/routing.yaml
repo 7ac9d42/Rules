@@ -35,6 +35,7 @@ rules:
 - RULE-SET,banAd_core_classical,隐私拦截
 - RULE-SET,banAd_pcdn_domain,隐私拦截
 - RULE-SET,banAd_pcdn_classical,隐私拦截
+- RULE-SET,banAd_extended_domain,隐私拦截
 - RULE-SET,appleTV_domain,境外影音
 - RULE-SET,apple_update_domain,Apple
 - DOMAIN-SUFFIX,mytv.com.hk,TVB站点
@@ -185,6 +186,8 @@ rule-providers:
     url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-core.mrs
   banAd_pcdn_domain:
     url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/pcdn.mrs
+  banAd_extended_domain:
+    url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-extended.mrs
   banAd_low_domain:
     url: https://raw.githubusercontent.com/7ac9d42/Rules-Data/main/mihomo/domain/ads-low.mrs
   banAd_core_classical:
