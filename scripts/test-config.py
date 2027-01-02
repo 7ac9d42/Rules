@@ -646,7 +646,7 @@ BUSINESSES = {
     'qwen.ai': 'AI', 'chat.qwen.ai': 'AI',
     'copilot-proxy.githubusercontent.com': 'AI', 'copilot.microsoft.com': 'AI',
     'api.statsig.com': '隐私拦截', 'statsigapi.net': '隐私拦截',
-    'dns.weixin.qq.com': '隐私拦截', 'log.snssdk.com': '隐私拦截',
+    'dns.weixin.qq.com': '隐私拦截', 'log.snssdk.com': '隐私拦截', 'api.applovin.com': '隐私拦截',
     'abtest-ch.snssdk.com': 'DIRECT',
     'unpkg.com': '下载', 'registry-1.docker.io': '下载', 'huggingface.co': '下载',
     'google.com': 'Google', 'services.googleapis.cn': 'Google', 'fcm.googleapis.com': 'Google',

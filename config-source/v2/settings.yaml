@@ -91,7 +91,7 @@ dns:
   # 先保留协议例外，再让独立部署的广告连接带着域名进入规则匹配。
   - RULE-SET,banAd_core_domain,fake-ip
   - RULE-SET,banAd_pcdn_domain,fake-ip
-  - RULE-SET,banAd_extended_domain,fake-ip
+  - RULE-SET,banAd_httpdns_domain,fake-ip
   # 与业务路由一致，仅区分已确认的百炼／QwenCloud API 主机。
   - DOMAIN,coding-intl.dashscope.aliyuncs.com,fake-ip
   - DOMAIN,dashscope-intl.aliyuncs.com,fake-ip
@@ -110,6 +110,8 @@ dns:
   - RULE-SET,TVB_domain,fake-ip
   - RULE-SET,proxy_domain,fake-ip
   - DOMAIN,hk.tv.global.mi.com,fake-ip
+  # 扩展集最大，放在明确代理集合之后、首条宽泛业务 real-ip 之前。
+  - RULE-SET,banAd_extended_domain,fake-ip
   - RULE-SET,game_cn_domain,real-ip
   - RULE-SET,pt_domain,real-ip
   - RULE-SET,public-tracker_domain,real-ip
